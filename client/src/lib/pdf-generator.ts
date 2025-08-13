@@ -22,69 +22,78 @@ export async function generatePDF(data: InvoiceData) {
   const pdf = new jsPDF();
   let yPosition = 20;
   
-  // Professional colors
-  const grayDark = [31, 41, 55]; // Gray-800
+  // Modern bold colors
+  const blackBold = [17, 24, 39]; // Gray-900
   const grayMedium = [75, 85, 99]; // Gray-600
-  const grayLight = [156, 163, 175]; // Gray-400
+  const grayLight = [229, 231, 235]; // Gray-200
+
+  // Document border
+  pdf.setLineWidth(2);
+  pdf.setDrawColor(blackBold[0], blackBold[1], blackBold[2]);
+  pdf.rect(10, 10, 190, 277, 'D');
 
   // Company Logo placeholder (if no logo)
   if (!data.companyLogo) {
-    pdf.setDrawColor(grayLight[0], grayLight[1], grayLight[2]);
-    pdf.setFillColor(248, 250, 252); // Gray-50
-    pdf.rect(20, 15, 30, 30, 'FD');
-    pdf.setTextColor(grayMedium[0], grayMedium[1], grayMedium[2]);
-    pdf.setFontSize(10);
-    pdf.text("LOGO", 28, 32);
+    pdf.setLineWidth(2);
+    pdf.setDrawColor(blackBold[0], blackBold[1], blackBold[2]);
+    pdf.setFillColor(255, 255, 255);
+    pdf.rect(20, 20, 35, 35, 'FD');
+    pdf.setTextColor(blackBold[0], blackBold[1], blackBold[2]);
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(12);
+    pdf.text("LOGO", 30, 40);
   }
 
   // Company Name and Details
-  pdf.setTextColor(grayDark[0], grayDark[1], grayDark[2]);
+  pdf.setTextColor(blackBold[0], blackBold[1], blackBold[2]);
   pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(18);
-  pdf.text(data.companyName || "Your Company Name", 60, 25);
+  pdf.setFontSize(22);
+  pdf.text(data.companyName || "Your Company Name", 65, 30);
   
   if (data.companyEmail) {
-    pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(10);
-    pdf.setTextColor(grayMedium[0], grayMedium[1], grayMedium[2]);
-    pdf.text(data.companyEmail, 60, 33);
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(12);
+    pdf.setTextColor(blackBold[0], blackBold[1], blackBold[2]);
+    pdf.text(data.companyEmail, 65, 40);
   }
 
   if (data.companyAddress) {
     const addressLines = data.companyAddress.split('\n');
-    let addressY = 40;
+    let addressY = 48;
     addressLines.forEach(line => {
-      pdf.setFontSize(9);
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(10);
       pdf.setTextColor(grayMedium[0], grayMedium[1], grayMedium[2]);
-      pdf.text(line, 60, addressY);
-      addressY += 4;
+      pdf.text(line, 65, addressY);
+      addressY += 5;
     });
   }
 
   // Invoice Title and Details (Right side)
   pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(28);
-  pdf.setTextColor(grayDark[0], grayDark[1], grayDark[2]);
-  pdf.text("INVOICE", 140, 25);
+  pdf.setFontSize(32);
+  pdf.setTextColor(blackBold[0], blackBold[1], blackBold[2]);
+  pdf.text("INVOICE", 130, 30);
 
-  // Invoice details with borders
-  pdf.setDrawColor(grayLight[0], grayLight[1], grayLight[2]);
-  pdf.setFillColor(248, 250, 252); // Gray-50
-  pdf.rect(140, 30, 50, 6, 'FD');
-  pdf.rect(140, 38, 50, 6, 'FD');
-  pdf.rect(140, 46, 50, 6, 'FD');
+  // Invoice details with bold borders
+  pdf.setLineWidth(2);
+  pdf.setDrawColor(blackBold[0], blackBold[1], blackBold[2]);
+  pdf.setFillColor(255, 255, 255);
+  pdf.rect(130, 35, 60, 8, 'FD');
+  pdf.rect(130, 45, 60, 8, 'FD');
+  pdf.rect(130, 55, 60, 8, 'FD');
 
   pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(9);
-  pdf.setTextColor(grayMedium[0], grayMedium[1], grayMedium[2]);
-  pdf.text(`Invoice #: ${data.invoiceNumber}`, 142, 34);
-  pdf.text(`Date: ${formatDate(data.invoiceDate)}`, 142, 42);
-  pdf.text(`Due Date: ${formatDate(data.dueDate)}`, 142, 50);
+  pdf.setFontSize(10);
+  pdf.setTextColor(blackBold[0], blackBold[1], blackBold[2]);
+  pdf.text(`Invoice #: ${data.invoiceNumber}`, 132, 40);
+  pdf.text(`Date: ${formatDate(data.invoiceDate)}`, 132, 50);
+  pdf.text(`Due Date: ${formatDate(data.dueDate)}`, 132, 60);
 
   // Header border line
-  pdf.setLineWidth(2);
-  pdf.setDrawColor(grayDark[0], grayDark[1], grayDark[2]);
-  pdf.line(20, 60, 190, 60);
+  pdf.setLineWidth(4);
+  pdf.setDrawColor(blackBold[0], blackBold[1], blackBold[2]);
+  pdf.line(20, 70, 190, 70);
 
   yPosition = 80;
 
