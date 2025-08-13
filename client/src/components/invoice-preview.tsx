@@ -33,11 +33,11 @@ export function InvoicePreview({ data }: InvoicePreviewProps) {
               <img 
                 src={data.companyLogo} 
                 alt="Company Logo" 
-                className="w-32 h-32 object-contain mb-4"
+                className="w-40 h-40 object-contain mb-4"
               />
             ) : (
-              <div className="w-32 h-32 bg-primary-600 rounded-lg flex items-center justify-center mb-4">
-                <Building className="text-white" size={48} />
+              <div className="w-40 h-40 bg-primary-600 rounded-lg flex items-center justify-center mb-4">
+                <Building className="text-white" size={56} />
               </div>
             )}
             <div>
