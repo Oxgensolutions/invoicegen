@@ -132,20 +132,16 @@ export async function generatePDF(data: InvoiceData) {
 
   // Totals Section
   const totalsX = 130;
-  pdf.setFontSize(10);
-  pdf.setTextColor(100, 100, 100);
-  pdf.text("Subtotal:", totalsX, yPosition);
-  pdf.text(formatCurrency(data.subtotal, data.currency), 170, yPosition);
-  yPosition += 8;
-
-  pdf.text(`Tax (${data.taxRate}%):`, totalsX, yPosition);
-  pdf.text(formatCurrency(data.taxAmount, data.currency), 170, yPosition);
-  yPosition += 8;
-
   pdf.setFontSize(12);
   pdf.setTextColor(40, 40, 40);
   pdf.text("Total:", totalsX, yPosition);
   pdf.text(formatCurrency(data.total, data.currency), 170, yPosition);
+  yPosition += 8;
+
+  pdf.setFontSize(10);
+  pdf.setTextColor(100, 100, 100);
+  pdf.text("USDT Equivalent:", totalsX, yPosition);
+  pdf.text(`${data.total.toFixed(2)} USDT`, 170, yPosition);
 
   // Notes Section
   if (data.notes) {

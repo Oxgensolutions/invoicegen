@@ -138,23 +138,17 @@ export function InvoicePreview({ data }: InvoicePreviewProps) {
           <div className="w-80">
             <div className="bg-gray-50 rounded-lg p-6">
               <div className="space-y-3">
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-600">Subtotal:</span>
-                  <span className="font-medium text-gray-900">
-                    {formatCurrency(data.subtotal, data.currency)}
-                  </span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-600">Tax ({data.taxRate}%):</span>
-                  <span className="font-medium text-gray-900">
-                    {formatCurrency(data.taxAmount, data.currency)}
-                  </span>
-                </div>
                 <div className="border-t border-gray-300 pt-3">
-                  <div className="flex justify-between">
+                  <div className="flex justify-between mb-2">
                     <span className="text-lg font-semibold text-gray-900">Total:</span>
                     <span className="text-lg font-bold text-primary-600">
                       {formatCurrency(data.total, data.currency)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">USDT Equivalent:</span>
+                    <span className="font-medium text-gray-900">
+                      {data.total.toFixed(2)} USDT
                     </span>
                   </div>
                 </div>

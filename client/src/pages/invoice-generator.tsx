@@ -45,14 +45,14 @@ export default function InvoiceGenerator() {
     total: 0,
   });
 
-  // Recalculate totals whenever line items or tax rate changes
+  // Recalculate totals whenever line items change
   useEffect(() => {
-    const totals = calculateInvoiceTotals(invoiceData.lineItems, invoiceData.taxRate);
+    const totals = calculateInvoiceTotals(invoiceData.lineItems);
     setInvoiceData(prev => ({
       ...prev,
       ...totals
     }));
-  }, [invoiceData.lineItems, invoiceData.taxRate]);
+  }, [invoiceData.lineItems]);
 
   const updateInvoiceData = (updates: Partial<InvoiceData>) => {
     setInvoiceData(prev => ({ ...prev, ...updates }));

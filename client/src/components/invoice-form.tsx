@@ -322,17 +322,7 @@ export function InvoiceForm({ data, onUpdate }: InvoiceFormProps) {
           <CardTitle>Payment & Terms</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-            <div>
-              <Label htmlFor="taxRate">Tax Rate (%)</Label>
-              <Input
-                id="taxRate"
-                type="number"
-                step="0.1"
-                value={data.taxRate}
-                onChange={(e) => onUpdate({ taxRate: parseFloat(e.target.value) || 0 })}
-              />
-            </div>
+          <div className="grid grid-cols-1 gap-4 mb-4">
             <div>
               <Label htmlFor="currency">Currency</Label>
               <Select value={data.currency} onValueChange={(value) => onUpdate({ currency: value })}>
