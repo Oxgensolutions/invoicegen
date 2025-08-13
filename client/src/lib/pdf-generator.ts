@@ -70,96 +70,106 @@ export async function generatePDF(data: InvoiceData) {
   }
 
   // Invoice Title and Details (Right side)
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(32);
+  pdf.setFont("helvetica", "normal");
+  pdf.setFontSize(28);
   pdf.setTextColor(blackBold[0], blackBold[1], blackBold[2]);
   pdf.text("INVOICE", 130, 30);
 
-  // Invoice details with bold borders
-  pdf.setLineWidth(2);
-  pdf.setDrawColor(blackBold[0], blackBold[1], blackBold[2]);
-  pdf.setFillColor(255, 255, 255);
-  pdf.rect(130, 35, 60, 8, 'FD');
-  pdf.rect(130, 45, 60, 8, 'FD');
-  pdf.rect(130, 55, 60, 8, 'FD');
+  // Invoice details - minimal layout
+  pdf.setFont("helvetica", "normal");
+  pdf.setFontSize(9);
+  pdf.setTextColor(grayMedium[0], grayMedium[1], grayMedium[2]);
+  pdf.text("Invoice #", 130, 40);
+  pdf.text("Date", 130, 48);
+  pdf.text("Due Date", 130, 56);
 
   pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(10);
+  pdf.setFontSize(9);
   pdf.setTextColor(blackBold[0], blackBold[1], blackBold[2]);
-  pdf.text(`Invoice #: ${data.invoiceNumber}`, 132, 40);
-  pdf.text(`Date: ${formatDate(data.invoiceDate)}`, 132, 50);
-  pdf.text(`Due Date: ${formatDate(data.dueDate)}`, 132, 60);
+  pdf.text(data.invoiceNumber, 160, 40);
+  pdf.text(formatDate(data.invoiceDate), 160, 48);
+  pdf.text(formatDate(data.dueDate), 160, 56);
 
-  // Header border line
-  pdf.setLineWidth(4);
-  pdf.setDrawColor(blackBold[0], blackBold[1], blackBold[2]);
+  // Header border line - thinner
+  pdf.setLineWidth(1);
+  pdf.setDrawColor(grayLight[0], grayLight[1], grayLight[2]);
   pdf.line(20, 70, 190, 70);
 
-  yPosition = 80;
+  yPosition = 85;
 
   // Bill To Section
-  pdf.setDrawColor(grayLight[0], grayLight[1], grayLight[2]);
-  pdf.setFillColor(248, 250, 252); // Gray-50
-  pdf.rect(20, yPosition, 170, 25, 'FD');
-
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(12);
-  pdf.setTextColor(grayDark[0], grayDark[1], grayDark[2]);
-  pdf.text("Bill To", 25, yPosition + 8);
+  pdf.setFont("helvetica", "normal");
+  pdf.setFontSize(8);
+  pdf.setTextColor(156, 163, 175); // Gray-400
+  pdf.text("BILL TO", 20, yPosition);
   
-  // Underline for Bill To
+  // Small underline
   pdf.setLineWidth(0.5);
-  pdf.line(25, yPosition + 10, 60, yPosition + 10);
+  pdf.setDrawColor(blackBold[0], blackBold[1], blackBold[2]);
+  pdf.line(20, yPosition + 2, 32, yPosition + 2);
 
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(14);
-  pdf.setTextColor(grayDark[0], grayDark[1], grayDark[2]);
-  pdf.text(data.customerName || "Customer Name", 25, yPosition + 18);
+  pdf.setFont("helvetica", "normal");
+  pdf.setFontSize(16);
+  pdf.setTextColor(blackBold[0], blackBold[1], blackBold[2]);
+  pdf.text(data.customerName || "Customer Name", 20, yPosition + 12);
 
   if (data.customerEmail) {
     pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(10);
+    pdf.setFontSize(9);
     pdf.setTextColor(grayMedium[0], grayMedium[1], grayMedium[2]);
-    pdf.text(data.customerEmail, 25, yPosition + 24);
+    pdf.text(data.customerEmail, 20, yPosition + 20);
   }
 
-  yPosition += 35;
+  if (data.customerAddress) {
+    const addressLines = data.customerAddress.split('\n');
+    let addressY = yPosition + 26;
+    addressLines.forEach(line => {
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(9);
+      pdf.setTextColor(grayMedium[0], grayMedium[1], grayMedium[2]);
+      pdf.text(line, 20, addressY);
+      addressY += 4;
+    });
+  }
 
-  // Invoice Items Section
+  yPosition += 50;
+
+  // Items Section
+  pdf.setFont("helvetica", "normal");
+  pdf.setFontSize(8);
+  pdf.setTextColor(156, 163, 175); // Gray-400
+  pdf.text("ITEMS", 20, yPosition);
+  
+  // Small underline
+  pdf.setLineWidth(0.5);
+  pdf.setDrawColor(blackBold[0], blackBold[1], blackBold[2]);
+  pdf.line(20, yPosition + 2, 32, yPosition + 2);
+
+  yPosition += 15;
+
+  // Table Header - minimal
+  pdf.setFont("helvetica", "normal");
+  pdf.setFontSize(8);
+  pdf.setTextColor(grayMedium[0], grayMedium[1], grayMedium[2]);
+  pdf.text("DESCRIPTION", 20, yPosition);
+  pdf.text("QTY", 115, yPosition);
+  pdf.text("RATE", 135, yPosition);
+  pdf.text("AMOUNT", 165, yPosition);
+
+  // Header border
+  pdf.setLineWidth(0.5);
   pdf.setDrawColor(grayLight[0], grayLight[1], grayLight[2]);
-  pdf.setFillColor(248, 250, 252); // Gray-50
-  pdf.rect(20, yPosition, 170, 8, 'FD');
-  
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(10);
-  pdf.setTextColor(grayDark[0], grayDark[1], grayDark[2]);
-  pdf.text("Invoice Items", 25, yPosition + 6);
+  pdf.line(20, yPosition + 3, 190, yPosition + 3);
 
-  yPosition += 15;
+  yPosition += 10;
 
-  // Table Header with dark background
-  pdf.setFillColor(grayDark[0], grayDark[1], grayDark[2]);
-  pdf.rect(20, yPosition, 170, 10, 'F');
-  
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(9);
-  pdf.setTextColor(255, 255, 255);
-  pdf.text("DESCRIPTION", 25, yPosition + 7);
-  pdf.text("QTY", 115, yPosition + 7);
-  pdf.text("RATE", 135, yPosition + 7);
-  pdf.text("AMOUNT", 165, yPosition + 7);
-
-  yPosition += 15;
-
-  // Table Rows with alternating colors
+  // Table Rows - clean and minimal
   if (data.lineItems.length === 0) {
-    pdf.setFillColor(249, 250, 251);
-    pdf.rect(20, yPosition, 170, 20, 'F');
     pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(12);
-    pdf.setTextColor(grayMedium[0], grayMedium[1], grayMedium[2]);
-    pdf.text("No items added yet", 95, yPosition + 12);
-    yPosition += 25;
+    pdf.setFontSize(10);
+    pdf.setTextColor(156, 163, 175); // Gray-400
+    pdf.text("No items added yet", 90, yPosition + 15);
+    yPosition += 30;
   } else {
     data.lineItems.forEach((item, index) => {
       if (yPosition > 250) {
@@ -167,95 +177,112 @@ export async function generatePDF(data: InvoiceData) {
         yPosition = 20;
       }
 
-      // Alternating row colors
-      if (index % 2 === 0) {
-        pdf.setFillColor(249, 250, 251); // Gray-50
-        pdf.rect(20, yPosition, 170, 12, 'F');
+      // Light separator line
+      if (index > 0) {
+        pdf.setLineWidth(0.2);
+        pdf.setDrawColor(grayLight[0], grayLight[1], grayLight[2]);
+        pdf.line(20, yPosition, 190, yPosition);
       }
 
+      yPosition += 8;
+
       pdf.setFont("helvetica", "normal");
       pdf.setFontSize(9);
-      pdf.setTextColor(grayDark[0], grayDark[1], grayDark[2]);
+      pdf.setTextColor(blackBold[0], blackBold[1], blackBold[2]);
       
       const description = item.description || "Item description";
-      pdf.text(description, 25, yPosition + 8);
+      pdf.text(description, 20, yPosition);
       
-      // Quantity
+      // Quantity, Rate, Amount
       pdf.setFont("helvetica", "normal");
       pdf.setFontSize(9);
-      pdf.setTextColor(grayMedium[0], grayMedium[1], grayMedium[2]);
-      pdf.text(item.quantity.toString(), 118, yPosition + 8);
-      
-      pdf.text(formatCurrency(item.rate, data.currency), 135, yPosition + 8);
+      pdf.setTextColor(blackBold[0], blackBold[1], blackBold[2]);
+      pdf.text(item.quantity.toString(), 115, yPosition);
+      pdf.text(formatCurrency(item.rate, data.currency), 135, yPosition);
       
       pdf.setFont("helvetica", "bold");
-      pdf.setTextColor(grayDark[0], grayDark[1], grayDark[2]);
-      pdf.text(formatCurrency(item.amount, data.currency), 165, yPosition + 8);
+      pdf.text(formatCurrency(item.amount, data.currency), 165, yPosition);
 
-      yPosition += 15;
+      yPosition += 4;
     });
   }
 
-  yPosition += 10;
+  yPosition += 20;
 
-  // Totals Section
-  pdf.setDrawColor(grayDark[0], grayDark[1], grayDark[2]);
-  pdf.setLineWidth(2);
-  pdf.setFillColor(grayDark[0], grayDark[1], grayDark[2]);
-  pdf.rect(120, yPosition, 70, 35, 'FD');
+  // Totals Section - aligned right, minimal
+  const totalsX = 120;
   
-  // Inner content area
-  pdf.setDrawColor(grayMedium[0], grayMedium[1], grayMedium[2]);
-  pdf.setFillColor(255, 255, 255);
-  pdf.rect(125, yPosition + 5, 60, 25, 'FD');
-
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(10);
-  pdf.setTextColor(255, 255, 255);
-  pdf.text("INVOICE TOTAL", 135, yPosition + 12);
-
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(14);
-  pdf.setTextColor(grayDark[0], grayDark[1], grayDark[2]);
-  pdf.text("Total Amount:", 127, yPosition + 20);
-  
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(16);
-  pdf.text(formatCurrency(data.total, data.currency), 170, yPosition + 20);
-
-  // USDT Equivalent
-  pdf.setDrawColor(grayLight[0], grayLight[1], grayLight[2]);
-  pdf.setFillColor(248, 250, 252); // Gray-50
-  pdf.rect(127, yPosition + 22, 56, 6, 'FD');
+  // Subtotal
   pdf.setFont("helvetica", "normal");
   pdf.setFontSize(9);
   pdf.setTextColor(grayMedium[0], grayMedium[1], grayMedium[2]);
-  pdf.text("USDT Equivalent:", 129, yPosition + 26);
-  pdf.setFont("helvetica", "bold");
-  pdf.text(`${data.total.toFixed(2)} USDT`, 165, yPosition + 26);
+  pdf.text("Subtotal", totalsX, yPosition);
+  pdf.text(formatCurrency(data.total, data.currency), 175, yPosition);
+  
+  // Separator line
+  pdf.setLineWidth(0.5);
+  pdf.setDrawColor(grayLight[0], grayLight[1], grayLight[2]);
+  pdf.line(totalsX, yPosition + 3, 190, yPosition + 3);
+  
+  yPosition += 12;
 
-  yPosition += 45;
+  // Total
+  pdf.setLineWidth(2);
+  pdf.setDrawColor(blackBold[0], blackBold[1], blackBold[2]);
+  pdf.line(totalsX, yPosition + 3, 190, yPosition + 3);
+  
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(12);
+  pdf.setTextColor(blackBold[0], blackBold[1], blackBold[2]);
+  pdf.text("Total", totalsX, yPosition);
+  
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(14);
+  pdf.text(formatCurrency(data.total, data.currency), 175, yPosition);
+
+  yPosition += 12;
+
+  // USDT Equivalent
+  pdf.setFont("helvetica", "normal");
+  pdf.setFontSize(8);
+  pdf.setTextColor(156, 163, 175); // Gray-400
+  pdf.text("USDT EQUIVALENT", totalsX, yPosition);
+  
+  pdf.setFillColor(blackBold[0], blackBold[1], blackBold[2]);
+  pdf.rect(165, yPosition - 3, 25, 8, 'F');
+  pdf.setFont("helvetica", "bold");
+  pdf.setFontSize(8);
+  pdf.setTextColor(255, 255, 255);
+  pdf.text(`${data.total.toFixed(2)} USDT`, 167, yPosition + 1);
+
+  yPosition += 25;
 
   // Notes Section
   if (data.notes) {
-    pdf.setDrawColor(grayLight[0], grayLight[1], grayLight[2]);
-    pdf.setFillColor(248, 250, 252); // Gray-50
-    pdf.rect(20, yPosition, 170, 25, 'FD');
-
-    pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(11);
-    pdf.setTextColor(grayDark[0], grayDark[1], grayDark[2]);
-    pdf.text("Payment Terms & Notes", 25, yPosition + 8);
-    
-    // Underline
+    // Top border
     pdf.setLineWidth(0.5);
-    pdf.line(25, yPosition + 10, 110, yPosition + 10);
+    pdf.setDrawColor(grayLight[0], grayLight[1], grayLight[2]);
+    pdf.line(20, yPosition, 190, yPosition);
+    
+    yPosition += 10;
+
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(8);
+    pdf.setTextColor(156, 163, 175); // Gray-400
+    pdf.text("PAYMENT TERMS & NOTES", 20, yPosition);
+    
+    // Small underline
+    pdf.setLineWidth(0.5);
+    pdf.setDrawColor(blackBold[0], blackBold[1], blackBold[2]);
+    pdf.line(20, yPosition + 2, 75, yPosition + 2);
+
+    yPosition += 8;
 
     pdf.setFont("helvetica", "normal");
     pdf.setFontSize(9);
     pdf.setTextColor(grayMedium[0], grayMedium[1], grayMedium[2]);
-    const noteLines = pdf.splitTextToSize(data.notes, 160);
-    pdf.text(noteLines, 25, yPosition + 16);
+    const noteLines = pdf.splitTextToSize(data.notes, 150);
+    pdf.text(noteLines, 20, yPosition);
   }
 
   // Save the PDF
