@@ -22,32 +22,23 @@ export async function generatePDF(data: InvoiceData) {
   const pdf = new jsPDF();
   let yPosition = 20;
   
-  // Primary brand colors
-  const primaryBlue = [59, 130, 246]; // Blue-500
-  const primaryDark = [29, 78, 216]; // Blue-700
+  // Professional colors
   const grayDark = [31, 41, 55]; // Gray-800
   const grayMedium = [75, 85, 99]; // Gray-600
   const grayLight = [156, 163, 175]; // Gray-400
 
-  // Header Background with gradient effect
-  pdf.setFillColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
-  pdf.rect(0, 0, 210, 60, 'F');
-  
-  // Darker gradient effect
-  pdf.setFillColor(primaryDark[0], primaryDark[1], primaryDark[2]);
-  pdf.rect(0, 50, 210, 10, 'F');
-
   // Company Logo placeholder (if no logo)
   if (!data.companyLogo) {
-    pdf.setFillColor(255, 255, 255, 0.1);
-    pdf.roundedRect(20, 15, 30, 30, 3, 3, 'F');
-    pdf.setTextColor(255, 255, 255);
-    pdf.setFontSize(16);
-    pdf.text("LOGO", 27, 35);
+    pdf.setDrawColor(grayLight[0], grayLight[1], grayLight[2]);
+    pdf.setFillColor(248, 250, 252); // Gray-50
+    pdf.rect(20, 15, 30, 30, 'FD');
+    pdf.setTextColor(grayMedium[0], grayMedium[1], grayMedium[2]);
+    pdf.setFontSize(10);
+    pdf.text("LOGO", 28, 32);
   }
 
   // Company Name and Details
-  pdf.setTextColor(255, 255, 255);
+  pdf.setTextColor(grayDark[0], grayDark[1], grayDark[2]);
   pdf.setFont("helvetica", "bold");
   pdf.setFontSize(18);
   pdf.text(data.companyName || "Your Company Name", 60, 25);
@@ -55,16 +46,16 @@ export async function generatePDF(data: InvoiceData) {
   if (data.companyEmail) {
     pdf.setFont("helvetica", "normal");
     pdf.setFontSize(10);
-    pdf.setTextColor(255, 255, 255, 0.9);
-    pdf.text(data.companyEmail, 60, 32);
+    pdf.setTextColor(grayMedium[0], grayMedium[1], grayMedium[2]);
+    pdf.text(data.companyEmail, 60, 33);
   }
 
   if (data.companyAddress) {
     const addressLines = data.companyAddress.split('\n');
-    let addressY = 38;
+    let addressY = 40;
     addressLines.forEach(line => {
       pdf.setFontSize(9);
-      pdf.setTextColor(255, 255, 255, 0.8);
+      pdf.setTextColor(grayMedium[0], grayMedium[1], grayMedium[2]);
       pdf.text(line, 60, addressY);
       addressY += 4;
     });
@@ -73,59 +64,67 @@ export async function generatePDF(data: InvoiceData) {
   // Invoice Title and Details (Right side)
   pdf.setFont("helvetica", "bold");
   pdf.setFontSize(28);
-  pdf.setTextColor(255, 255, 255);
+  pdf.setTextColor(grayDark[0], grayDark[1], grayDark[2]);
   pdf.text("INVOICE", 140, 25);
 
-  // Invoice details in white boxes
-  pdf.setFillColor(255, 255, 255, 0.15);
-  pdf.roundedRect(140, 30, 50, 6, 1, 1, 'F');
-  pdf.roundedRect(140, 38, 50, 6, 1, 1, 'F');
-  pdf.roundedRect(140, 46, 50, 6, 1, 1, 'F');
+  // Invoice details with borders
+  pdf.setDrawColor(grayLight[0], grayLight[1], grayLight[2]);
+  pdf.setFillColor(248, 250, 252); // Gray-50
+  pdf.rect(140, 30, 50, 6, 'FD');
+  pdf.rect(140, 38, 50, 6, 'FD');
+  pdf.rect(140, 46, 50, 6, 'FD');
 
-  pdf.setFont("helvetica", "normal");
+  pdf.setFont("helvetica", "bold");
   pdf.setFontSize(9);
-  pdf.setTextColor(255, 255, 255, 0.9);
+  pdf.setTextColor(grayMedium[0], grayMedium[1], grayMedium[2]);
   pdf.text(`Invoice #: ${data.invoiceNumber}`, 142, 34);
   pdf.text(`Date: ${formatDate(data.invoiceDate)}`, 142, 42);
   pdf.text(`Due Date: ${formatDate(data.dueDate)}`, 142, 50);
 
+  // Header border line
+  pdf.setLineWidth(2);
+  pdf.setDrawColor(grayDark[0], grayDark[1], grayDark[2]);
+  pdf.line(20, 60, 190, 60);
+
   yPosition = 80;
 
-  // Bill To Section with accent
+  // Bill To Section
+  pdf.setDrawColor(grayLight[0], grayLight[1], grayLight[2]);
   pdf.setFillColor(248, 250, 252); // Gray-50
-  pdf.roundedRect(20, yPosition, 170, 25, 3, 3, 'F');
-  
-  // Blue accent line
-  pdf.setFillColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
-  pdf.rect(20, yPosition, 4, 25, 'F');
+  pdf.rect(20, yPosition, 170, 25, 'FD');
 
   pdf.setFont("helvetica", "bold");
   pdf.setFontSize(12);
   pdf.setTextColor(grayDark[0], grayDark[1], grayDark[2]);
-  pdf.text("• Bill To", 30, yPosition + 8);
+  pdf.text("Bill To", 25, yPosition + 8);
+  
+  // Underline for Bill To
+  pdf.setLineWidth(0.5);
+  pdf.line(25, yPosition + 10, 60, yPosition + 10);
 
   pdf.setFont("helvetica", "bold");
   pdf.setFontSize(14);
   pdf.setTextColor(grayDark[0], grayDark[1], grayDark[2]);
-  pdf.text(data.customerName || "Customer Name", 30, yPosition + 16);
+  pdf.text(data.customerName || "Customer Name", 25, yPosition + 18);
 
   if (data.customerEmail) {
     pdf.setFont("helvetica", "normal");
     pdf.setFontSize(10);
-    pdf.setTextColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
-    pdf.text(data.customerEmail, 30, yPosition + 22);
+    pdf.setTextColor(grayMedium[0], grayMedium[1], grayMedium[2]);
+    pdf.text(data.customerEmail, 25, yPosition + 24);
   }
 
   yPosition += 35;
 
   // Invoice Items Section
-  pdf.setFillColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
-  pdf.roundedRect(20, yPosition, 170, 8, 2, 2, 'F');
+  pdf.setDrawColor(grayLight[0], grayLight[1], grayLight[2]);
+  pdf.setFillColor(248, 250, 252); // Gray-50
+  pdf.rect(20, yPosition, 170, 8, 'FD');
   
   pdf.setFont("helvetica", "bold");
   pdf.setFontSize(10);
-  pdf.setTextColor(255, 255, 255);
-  pdf.text("• INVOICE ITEMS", 25, yPosition + 6);
+  pdf.setTextColor(grayDark[0], grayDark[1], grayDark[2]);
+  pdf.text("Invoice Items", 25, yPosition + 6);
 
   yPosition += 15;
 
@@ -172,21 +171,16 @@ export async function generatePDF(data: InvoiceData) {
       const description = item.description || "Item description";
       pdf.text(description, 25, yPosition + 8);
       
-      // Quantity with badge effect
-      pdf.setFillColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
-      pdf.roundedRect(112, yPosition + 2, 12, 8, 2, 2, 'F');
-      pdf.setTextColor(255, 255, 255);
-      pdf.setFont("helvetica", "bold");
-      pdf.setFontSize(8);
-      pdf.text(item.quantity.toString(), 116, yPosition + 7);
-      
+      // Quantity
       pdf.setFont("helvetica", "normal");
       pdf.setFontSize(9);
       pdf.setTextColor(grayMedium[0], grayMedium[1], grayMedium[2]);
+      pdf.text(item.quantity.toString(), 118, yPosition + 8);
+      
       pdf.text(formatCurrency(item.rate, data.currency), 135, yPosition + 8);
       
       pdf.setFont("helvetica", "bold");
-      pdf.setTextColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
+      pdf.setTextColor(grayDark[0], grayDark[1], grayDark[2]);
       pdf.text(formatCurrency(item.amount, data.currency), 165, yPosition + 8);
 
       yPosition += 15;
@@ -195,22 +189,25 @@ export async function generatePDF(data: InvoiceData) {
 
   yPosition += 10;
 
-  // Totals Section with gradient background
-  pdf.setFillColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
-  pdf.roundedRect(120, yPosition, 70, 35, 5, 5, 'F');
+  // Totals Section
+  pdf.setDrawColor(grayDark[0], grayDark[1], grayDark[2]);
+  pdf.setLineWidth(2);
+  pdf.setFillColor(grayDark[0], grayDark[1], grayDark[2]);
+  pdf.rect(120, yPosition, 70, 35, 'FD');
   
   // Inner content area
-  pdf.setFillColor(255, 255, 255, 0.15);
-  pdf.roundedRect(125, yPosition + 5, 60, 25, 3, 3, 'F');
+  pdf.setDrawColor(grayMedium[0], grayMedium[1], grayMedium[2]);
+  pdf.setFillColor(255, 255, 255);
+  pdf.rect(125, yPosition + 5, 60, 25, 'FD');
 
   pdf.setFont("helvetica", "bold");
   pdf.setFontSize(10);
-  pdf.setTextColor(255, 255, 255, 0.9);
+  pdf.setTextColor(255, 255, 255);
   pdf.text("INVOICE TOTAL", 135, yPosition + 12);
 
   pdf.setFont("helvetica", "bold");
   pdf.setFontSize(14);
-  pdf.setTextColor(255, 255, 255);
+  pdf.setTextColor(grayDark[0], grayDark[1], grayDark[2]);
   pdf.text("Total Amount:", 127, yPosition + 20);
   
   pdf.setFont("helvetica", "bold");
@@ -218,11 +215,12 @@ export async function generatePDF(data: InvoiceData) {
   pdf.text(formatCurrency(data.total, data.currency), 170, yPosition + 20);
 
   // USDT Equivalent
-  pdf.setFillColor(255, 255, 255, 0.2);
-  pdf.roundedRect(127, yPosition + 22, 56, 6, 2, 2, 'F');
+  pdf.setDrawColor(grayLight[0], grayLight[1], grayLight[2]);
+  pdf.setFillColor(248, 250, 252); // Gray-50
+  pdf.rect(127, yPosition + 22, 56, 6, 'FD');
   pdf.setFont("helvetica", "normal");
   pdf.setFontSize(9);
-  pdf.setTextColor(255, 255, 255, 0.9);
+  pdf.setTextColor(grayMedium[0], grayMedium[1], grayMedium[2]);
   pdf.text("USDT Equivalent:", 129, yPosition + 26);
   pdf.setFont("helvetica", "bold");
   pdf.text(`${data.total.toFixed(2)} USDT`, 165, yPosition + 26);
@@ -231,23 +229,24 @@ export async function generatePDF(data: InvoiceData) {
 
   // Notes Section
   if (data.notes) {
-    pdf.setFillColor(252, 211, 77, 0.3); // Amber-300 with opacity
-    pdf.roundedRect(20, yPosition, 170, 25, 3, 3, 'F');
-    
-    // Amber accent line
-    pdf.setFillColor(245, 158, 11); // Amber-500
-    pdf.rect(20, yPosition, 4, 25, 'F');
+    pdf.setDrawColor(grayLight[0], grayLight[1], grayLight[2]);
+    pdf.setFillColor(248, 250, 252); // Gray-50
+    pdf.rect(20, yPosition, 170, 25, 'FD');
 
     pdf.setFont("helvetica", "bold");
     pdf.setFontSize(11);
     pdf.setTextColor(grayDark[0], grayDark[1], grayDark[2]);
-    pdf.text("• Payment Terms & Notes", 30, yPosition + 8);
+    pdf.text("Payment Terms & Notes", 25, yPosition + 8);
+    
+    // Underline
+    pdf.setLineWidth(0.5);
+    pdf.line(25, yPosition + 10, 110, yPosition + 10);
 
     pdf.setFont("helvetica", "normal");
     pdf.setFontSize(9);
     pdf.setTextColor(grayMedium[0], grayMedium[1], grayMedium[2]);
     const noteLines = pdf.splitTextToSize(data.notes, 160);
-    pdf.text(noteLines, 30, yPosition + 15);
+    pdf.text(noteLines, 25, yPosition + 16);
   }
 
   // Save the PDF

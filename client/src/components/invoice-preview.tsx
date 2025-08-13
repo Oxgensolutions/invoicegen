@@ -24,71 +24,67 @@ const formatDate = (dateString: string) => {
 
 export function InvoicePreview({ data }: InvoicePreviewProps) {
   return (
-    <div className="bg-white rounded-2xl shadow-xl border border-gray-100 invoice-preview overflow-hidden">
-      {/* Header with gradient background */}
-      <div className="bg-gradient-to-r from-primary-600 to-primary-700 p-8 text-white">
-        <div className="flex justify-between items-start">
-          <div className="flex items-center space-x-6">
+    <div className="bg-white border border-gray-300 invoice-preview">
+      <div className="p-8">
+        {/* Header */}
+        <div className="flex justify-between items-start mb-12 pb-6 border-b-2 border-gray-800">
+          <div className="flex items-start space-x-6">
             {data.companyLogo ? (
               <img 
                 src={data.companyLogo} 
                 alt="Company Logo" 
-                className="w-40 h-40 object-contain bg-white/10 rounded-2xl p-3 backdrop-blur-sm"
+                className="w-40 h-40 object-contain border border-gray-300"
               />
             ) : (
-              <div className="w-40 h-40 bg-white/10 rounded-2xl flex items-center justify-center backdrop-blur-sm">
-                <Building className="text-white" size={56} />
+              <div className="w-40 h-40 border border-gray-300 flex items-center justify-center bg-gray-50">
+                <Building className="text-gray-400" size={56} />
               </div>
             )}
             <div>
-              <h3 className="text-2xl font-bold text-white mb-2">
+              <h3 className="text-2xl font-bold text-gray-900 mb-3">
                 {data.companyName || "Your Company Name"}
               </h3>
               {data.companyEmail && (
-                <p className="text-white/80 mb-1">{data.companyEmail}</p>
+                <p className="text-gray-700 mb-2">{data.companyEmail}</p>
               )}
               {data.companyAddress && (
-                <div className="text-white/70 text-sm whitespace-pre-line">
+                <div className="text-gray-600 text-sm whitespace-pre-line leading-relaxed">
                   {data.companyAddress}
                 </div>
               )}
             </div>
           </div>
           <div className="text-right">
-            <h1 className="text-5xl font-black text-white mb-4 tracking-tight">INVOICE</h1>
-            <div className="text-white/90 space-y-2">
+            <h1 className="text-5xl font-bold text-gray-900 mb-6 tracking-wide">INVOICE</h1>
+            <div className="space-y-2">
               <div className="flex justify-end items-center">
-                <span className="font-medium text-white/70 mr-3">Invoice #:</span> 
-                <span className="font-mono bg-white/10 px-3 py-1 rounded-lg">{data.invoiceNumber}</span>
+                <span className="font-semibold text-gray-700 mr-4 w-20 text-right">Invoice #:</span> 
+                <span className="font-mono border border-gray-300 px-3 py-1 bg-gray-50">{data.invoiceNumber}</span>
               </div>
               <div className="flex justify-end items-center">
-                <span className="font-medium text-white/70 mr-3">Date:</span> 
-                <span className="font-mono bg-white/10 px-3 py-1 rounded-lg">{formatDate(data.invoiceDate)}</span>
+                <span className="font-semibold text-gray-700 mr-4 w-20 text-right">Date:</span> 
+                <span className="font-mono border border-gray-300 px-3 py-1 bg-gray-50">{formatDate(data.invoiceDate)}</span>
               </div>
               <div className="flex justify-end items-center">
-                <span className="font-medium text-white/70 mr-3">Due Date:</span> 
-                <span className="font-mono bg-white/10 px-3 py-1 rounded-lg">{formatDate(data.dueDate)}</span>
+                <span className="font-semibold text-gray-700 mr-4 w-20 text-right">Due Date:</span> 
+                <span className="font-mono border border-gray-300 px-3 py-1 bg-gray-50">{formatDate(data.dueDate)}</span>
               </div>
             </div>
           </div>
         </div>
-      </div>
-
-      <div className="p-8">
 
         {/* Bill To Section */}
         <div className="mb-10">
-          <div className="bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl p-6 border-l-4 border-primary-500">
-            <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center">
-              <div className="w-2 h-2 bg-primary-500 rounded-full mr-3"></div>
+          <div className="border border-gray-300 p-6">
+            <h3 className="text-lg font-bold text-gray-900 mb-4 border-b border-gray-300 pb-2">
               Bill To
             </h3>
-            <div className="text-gray-700 space-y-2">
-              <div className="font-semibold text-xl text-gray-900">
+            <div className="space-y-2">
+              <div className="font-bold text-lg text-gray-900">
                 {data.customerName || "Customer Name"}
               </div>
               {data.customerEmail && (
-                <div className="text-primary-600 font-medium">{data.customerEmail}</div>
+                <div className="text-gray-700 font-medium">{data.customerEmail}</div>
               )}
               {data.customerAddress && (
                 <div className="text-gray-600 whitespace-pre-line leading-relaxed">
@@ -101,49 +97,41 @@ export function InvoicePreview({ data }: InvoicePreviewProps) {
 
         {/* Invoice Items Table */}
         <div className="mb-10">
-          <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
-            <div className="bg-gradient-to-r from-primary-50 to-primary-100 px-6 py-4 border-b border-primary-200">
-              <h3 className="text-lg font-bold text-primary-800 flex items-center">
-                <div className="w-2 h-2 bg-primary-500 rounded-full mr-3"></div>
+          <div className="border border-gray-300">
+            <div className="border-b border-gray-300 px-6 py-3 bg-gray-50">
+              <h3 className="text-lg font-bold text-gray-900">
                 Invoice Items
               </h3>
             </div>
             <table className="w-full">
-              <thead className="bg-gradient-to-r from-gray-800 to-gray-900">
+              <thead className="bg-gray-800">
                 <tr>
-                  <th className="px-6 py-4 text-left text-sm font-bold text-white uppercase tracking-wider">Description</th>
-                  <th className="px-6 py-4 text-right text-sm font-bold text-white uppercase tracking-wider w-20">Qty</th>
-                  <th className="px-6 py-4 text-right text-sm font-bold text-white uppercase tracking-wider w-24">Rate</th>
+                  <th className="px-6 py-4 text-left text-sm font-bold text-white uppercase tracking-wider border-r border-gray-600">Description</th>
+                  <th className="px-6 py-4 text-right text-sm font-bold text-white uppercase tracking-wider w-20 border-r border-gray-600">Qty</th>
+                  <th className="px-6 py-4 text-right text-sm font-bold text-white uppercase tracking-wider w-24 border-r border-gray-600">Rate</th>
                   <th className="px-6 py-4 text-right text-sm font-bold text-white uppercase tracking-wider w-28">Amount</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-gray-300">
                 {data.lineItems.length === 0 ? (
                   <tr>
                     <td colSpan={4} className="px-6 py-12 text-center text-gray-500">
-                      <div className="flex flex-col items-center">
-                        <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3">
-                          <Building className="text-gray-400" size={24} />
-                        </div>
-                        <p className="text-lg font-medium">No items added yet</p>
-                      </div>
+                      <p className="text-lg font-medium">No items added yet</p>
                     </td>
                   </tr>
                 ) : (
                   data.lineItems.map((item, index) => (
-                    <tr key={item.id} className={`hover:bg-gray-50 transition-colors ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'}`}>
-                      <td className="px-6 py-5 text-sm font-medium text-gray-900">
+                    <tr key={item.id} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
+                      <td className="px-6 py-4 text-sm font-medium text-gray-900 border-r border-gray-300">
                         {item.description || "Item description"}
                       </td>
-                      <td className="px-6 py-5 text-sm text-gray-700 text-right font-medium">
-                        <span className="bg-primary-100 text-primary-800 px-3 py-1 rounded-full text-xs font-bold">
-                          {item.quantity}
-                        </span>
+                      <td className="px-6 py-4 text-sm text-gray-700 text-right font-medium border-r border-gray-300">
+                        {item.quantity}
                       </td>
-                      <td className="px-6 py-5 text-sm text-gray-700 text-right font-mono">
+                      <td className="px-6 py-4 text-sm text-gray-700 text-right font-mono border-r border-gray-300">
                         {formatCurrency(item.rate, data.currency)}
                       </td>
-                      <td className="px-6 py-5 text-sm font-bold text-primary-600 text-right">
+                      <td className="px-6 py-4 text-sm font-bold text-gray-900 text-right">
                         {formatCurrency(item.amount, data.currency)}
                       </td>
                     </tr>
@@ -156,27 +144,25 @@ export function InvoicePreview({ data }: InvoicePreviewProps) {
 
         {/* Invoice Totals */}
         <div className="flex justify-end mb-10">
-          <div className="w-96">
-            <div className="bg-gradient-to-br from-primary-600 to-primary-800 rounded-2xl p-8 text-white shadow-2xl">
-              <div className="space-y-4">
-                <div className="text-center mb-6">
-                  <h3 className="text-lg font-bold text-white/90 uppercase tracking-wider">Invoice Total</h3>
+          <div className="w-80">
+            <div className="border-2 border-gray-800 bg-gray-800 text-white">
+              <div className="p-6">
+                <div className="text-center mb-4">
+                  <h3 className="text-lg font-bold uppercase tracking-wider">Invoice Total</h3>
                 </div>
-                <div className="bg-white/10 rounded-xl p-6 backdrop-blur-sm">
-                  <div className="flex justify-between items-center mb-4">
-                    <span className="text-xl font-bold text-white">Total Amount:</span>
-                    <span className="text-3xl font-black text-white">
+                <div className="border border-gray-600 bg-white text-gray-900 p-4">
+                  <div className="flex justify-between items-center mb-3 pb-3 border-b border-gray-300">
+                    <span className="text-lg font-bold">Total Amount:</span>
+                    <span className="text-2xl font-bold">
                       {formatCurrency(data.total, data.currency)}
                     </span>
                   </div>
-                  <div className="border-t border-white/20 pt-4">
-                    <div className="flex justify-between items-center">
-                      <span className="text-white/80 font-medium">USDT Equivalent:</span>
-                      <div className="bg-white/20 px-4 py-2 rounded-lg">
-                        <span className="font-mono font-bold text-white text-lg">
-                          {data.total.toFixed(2)} USDT
-                        </span>
-                      </div>
+                  <div className="flex justify-between items-center">
+                    <span className="font-medium">USDT Equivalent:</span>
+                    <div className="border border-gray-300 px-3 py-1 bg-gray-50">
+                      <span className="font-mono font-bold">
+                        {data.total.toFixed(2)} USDT
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -187,13 +173,12 @@ export function InvoicePreview({ data }: InvoicePreviewProps) {
 
         {/* Payment Terms & Notes */}
         {data.notes && (
-          <div className="border-t-2 border-gray-100 pt-8">
-            <div className="bg-gradient-to-r from-amber-50 to-orange-50 rounded-xl p-6 border-l-4 border-amber-400">
-              <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center">
-                <div className="w-2 h-2 bg-amber-500 rounded-full mr-3"></div>
+          <div className="border-t-2 border-gray-300 pt-8">
+            <div className="border border-gray-300 p-6">
+              <h3 className="text-lg font-bold text-gray-900 mb-4 border-b border-gray-300 pb-2">
                 Payment Terms & Notes
               </h3>
-              <div className="text-gray-700 leading-relaxed whitespace-pre-line bg-white rounded-lg p-4 shadow-sm">
+              <div className="text-gray-700 leading-relaxed whitespace-pre-line bg-gray-50 p-4 border border-gray-300">
                 {data.notes}
               </div>
             </div>
