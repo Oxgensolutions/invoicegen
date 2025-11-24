@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { LineItemComponent } from "@/components/line-item";
-import { generatePDF } from "@/lib/pdf-generator";
+import { generatePDF, printPDF } from "@/lib/pdf-generator";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -137,8 +137,23 @@ export function InvoiceForm({ data, onUpdate }: InvoiceFormProps) {
     }
   };
 
-  const handlePrint = () => {
-    window.print();
+  const handlePrint = async () => {
+    setIsLoading(true);
+    try {
+      await printPDF(data);
+      toast({
+        title: "Success",
+        description: "PDF ready to print",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to generate PDF for printing",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleSave = () => {
@@ -360,9 +375,14 @@ export function InvoiceForm({ data, onUpdate }: InvoiceFormProps) {
           <Download size={16} className="mr-2" />
           {isLoading ? "Generating..." : "Download PDF"}
         </Button>
-        <Button onClick={handlePrint} variant="secondary" className="flex-1">
+        <Button 
+          onClick={handlePrint} 
+          variant="secondary" 
+          className="flex-1"
+          disabled={isLoading}
+        >
           <Printer size={16} className="mr-2" />
-          Print
+          {isLoading ? "Generating..." : "Print PDF"}
         </Button>
         <Button 
           onClick={handleSave} 
