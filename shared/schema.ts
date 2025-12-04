@@ -27,8 +27,8 @@ export const invoices = pgTable("invoices", {
 
 export const lineItemSchema = z.object({
   id: z.string(),
-  description: z.string().min(1, "Description is required"),
-  quantity: z.number().min(1, "Quantity must be at least 1"),
+  description: z.string(),
+  quantity: z.number().min(0, "Quantity must be non-negative"),
   rate: z.number().min(0, "Rate must be non-negative"),
   amount: z.number(),
 });
@@ -54,7 +54,7 @@ export const insertInvoiceSchema = createInsertSchema(invoices).pick({
   currency: true,
   notes: true,
 }).extend({
-  lineItems: z.array(lineItemSchema).min(1, "At least one line item is required"),
+  lineItems: z.array(lineItemSchema),
   taxRate: z.number().min(0).max(100),
 });
 
