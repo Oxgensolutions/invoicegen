@@ -104,33 +104,50 @@ export async function printPDF(data: InvoiceData) {
         <title>Invoice ${data.invoiceNumber}</title>
         ${styles}
         <style>
+          * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+          }
+          @page {
+            size: A4;
+            margin: 15mm;
+          }
           @media print {
-            @page {
-              size: A4;
-              margin: 0;
-            }
-            body {
+            html, body {
+              width: 210mm;
+              height: 297mm;
               margin: 0;
               padding: 0;
               -webkit-print-color-adjust: exact !important;
               print-color-adjust: exact !important;
             }
             .invoice-preview {
-              width: 210mm !important;
-              min-height: 297mm !important;
-              padding: 10mm !important;
+              width: 100% !important;
+              max-width: 180mm !important;
+              min-height: auto !important;
+              height: auto !important;
+              padding: 0 !important;
+              margin: 0 auto !important;
               box-shadow: none !important;
               border: none !important;
+              background: white !important;
+              transform: none !important;
             }
           }
-          body {
+          html, body {
             margin: 0;
             padding: 0;
             background: white;
           }
           .invoice-preview {
+            width: 180mm !important;
+            max-width: 180mm !important;
+            margin: 0 auto !important;
+            padding: 0 !important;
             box-shadow: none !important;
             border: none !important;
+            background: white !important;
           }
         </style>
       </head>
