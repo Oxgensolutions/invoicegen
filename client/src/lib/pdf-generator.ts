@@ -12,33 +12,36 @@ async function capturePreviewToPDF(): Promise<jsPDF> {
   // Clone the preview for PDF capture
   const clone = previewElement.cloneNode(true) as HTMLElement;
   
-  // Style the clone for A4 dimensions
+  // Style the clone for A4 dimensions with higher resolution
   clone.style.position = 'absolute';
   clone.style.left = '-9999px';
   clone.style.top = '0';
-  clone.style.width = '794px'; // A4 width at 96 DPI
-  clone.style.minHeight = '1123px'; // A4 height at 96 DPI
-  clone.style.padding = '40px';
+  clone.style.width = '800px';
+  clone.style.minHeight = '1132px';
+  clone.style.padding = '48px';
   clone.style.boxSizing = 'border-box';
   clone.style.backgroundColor = '#ffffff';
   clone.style.boxShadow = 'none';
   clone.style.border = 'none';
+  (clone.style as any)['-webkit-font-smoothing'] = 'antialiased';
+  (clone.style as any)['font-smooth'] = 'always';
   
   // Add to document temporarily
   document.body.appendChild(clone);
 
-  // Wait for any images to load
-  await new Promise(resolve => setTimeout(resolve, 100));
+  // Wait for fonts and images to load
+  await new Promise(resolve => setTimeout(resolve, 200));
 
-  // Capture with high quality
+  // Capture with maximum quality - scale 4 for sharper text
   const canvas = await html2canvas(clone, {
-    scale: 2,
+    scale: 4,
     useCORS: true,
     allowTaint: true,
     backgroundColor: '#ffffff',
     logging: false,
-    width: 794,
-    windowWidth: 794,
+    width: 800,
+    windowWidth: 800,
+    imageTimeout: 0,
   });
 
   // Remove clone
@@ -49,21 +52,21 @@ async function capturePreviewToPDF(): Promise<jsPDF> {
     orientation: 'portrait',
     unit: 'mm',
     format: 'a4',
+    compress: false,
   });
 
   const pdfWidth = 210;
   const pdfHeight = 297;
   
-  // Add image to PDF, fitting to page
+  // Add high quality image to PDF
   const imgData = canvas.toDataURL('image/png', 1.0);
   const imgHeight = (canvas.height * pdfWidth) / canvas.width;
   
   if (imgHeight <= pdfHeight) {
-    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, imgHeight);
+    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, imgHeight, undefined, 'NONE');
   } else {
-    // Scale to fit
     const scale = pdfHeight / imgHeight;
-    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth * scale, pdfHeight);
+    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth * scale, pdfHeight, undefined, 'NONE');
   }
 
   return pdf;
@@ -75,8 +78,75 @@ export async function generatePDF(data: InvoiceData) {
 }
 
 export async function printPDF(data: InvoiceData) {
-  const pdf = await capturePreviewToPDF();
-  pdf.autoPrint();
-  const pdfBlob = pdf.output('bloburl');
-  window.open(pdfBlob.toString(), '_blank');
+  // Use browser's native print for best quality
+  const previewElement = document.querySelector('.invoice-preview') as HTMLElement;
+  
+  if (!previewElement) {
+    throw new Error('Invoice preview not found');
+  }
+
+  // Create a new window with just the invoice for printing
+  const printWindow = window.open('', '_blank');
+  if (!printWindow) {
+    throw new Error('Could not open print window');
+  }
+
+  // Get all stylesheets
+  const styles = Array.from(document.querySelectorAll('link[rel="stylesheet"], style'))
+    .map(el => el.outerHTML)
+    .join('\n');
+
+  // Write the print document
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <title>Invoice ${data.invoiceNumber}</title>
+        ${styles}
+        <style>
+          @media print {
+            @page {
+              size: A4;
+              margin: 0;
+            }
+            body {
+              margin: 0;
+              padding: 0;
+              -webkit-print-color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+            .invoice-preview {
+              width: 210mm !important;
+              min-height: 297mm !important;
+              padding: 10mm !important;
+              box-shadow: none !important;
+              border: none !important;
+            }
+          }
+          body {
+            margin: 0;
+            padding: 0;
+            background: white;
+          }
+          .invoice-preview {
+            box-shadow: none !important;
+            border: none !important;
+          }
+        </style>
+      </head>
+      <body>
+        ${previewElement.outerHTML}
+        <script>
+          window.onload = function() {
+            setTimeout(function() {
+              window.print();
+              window.close();
+            }, 500);
+          };
+        </script>
+      </body>
+    </html>
+  `);
+  
+  printWindow.document.close();
 }
