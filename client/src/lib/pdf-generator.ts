@@ -9,10 +9,8 @@ async function capturePreviewToPDF(): Promise<jsPDF> {
     throw new Error('Invoice preview not found');
   }
 
-  // Clone the preview for PDF capture
   const clone = previewElement.cloneNode(true) as HTMLElement;
   
-  // Style the clone for A4 dimensions with higher resolution
   clone.style.position = 'absolute';
   clone.style.left = '-9999px';
   clone.style.top = '0';
@@ -26,13 +24,9 @@ async function capturePreviewToPDF(): Promise<jsPDF> {
   (clone.style as any)['-webkit-font-smoothing'] = 'antialiased';
   (clone.style as any)['font-smooth'] = 'always';
   
-  // Add to document temporarily
   document.body.appendChild(clone);
-
-  // Wait for fonts and images to load
   await new Promise(resolve => setTimeout(resolve, 200));
 
-  // Capture with maximum quality - scale 4 for sharper text
   const canvas = await html2canvas(clone, {
     scale: 4,
     useCORS: true,
@@ -44,10 +38,8 @@ async function capturePreviewToPDF(): Promise<jsPDF> {
     imageTimeout: 0,
   });
 
-  // Remove clone
   document.body.removeChild(clone);
 
-  // Create PDF
   const pdf = new jsPDF({
     orientation: 'portrait',
     unit: 'mm',
@@ -58,7 +50,6 @@ async function capturePreviewToPDF(): Promise<jsPDF> {
   const pdfWidth = 210;
   const pdfHeight = 297;
   
-  // Add high quality image to PDF
   const imgData = canvas.toDataURL('image/png', 1.0);
   const imgHeight = (canvas.height * pdfWidth) / canvas.width;
   
@@ -78,25 +69,21 @@ export async function generatePDF(data: InvoiceData) {
 }
 
 export async function printPDF(data: InvoiceData) {
-  // Use browser's native print for best quality
   const previewElement = document.querySelector('.invoice-preview') as HTMLElement;
   
   if (!previewElement) {
     throw new Error('Invoice preview not found');
   }
 
-  // Create a new window with just the invoice for printing
   const printWindow = window.open('', '_blank');
   if (!printWindow) {
     throw new Error('Could not open print window');
   }
 
-  // Get all stylesheets
   const styles = Array.from(document.querySelectorAll('link[rel="stylesheet"], style'))
     .map(el => el.outerHTML)
     .join('\n');
 
-  // Write the print document
   printWindow.document.write(`
     <!DOCTYPE html>
     <html>
@@ -104,61 +91,106 @@ export async function printPDF(data: InvoiceData) {
         <title>Invoice ${data.invoiceNumber}</title>
         ${styles}
         <style>
+          @page {
+            size: A4 portrait;
+            margin: 0;
+          }
+          
           * {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+            color-adjust: exact !important;
+          }
+          
+          html, body {
             margin: 0;
             padding: 0;
+            width: 210mm;
+            height: 297mm;
+            background: white;
+          }
+          
+          .print-wrapper {
+            width: 210mm;
+            height: 297mm;
+            padding: 12mm;
             box-sizing: border-box;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            overflow: hidden;
           }
-          @page {
-            size: A4;
-            margin: 15mm;
+          
+          .invoice-preview {
+            width: 100% !important;
+            max-width: 100% !important;
+            height: auto !important;
+            min-height: auto !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            box-shadow: none !important;
+            border: none !important;
+            background: white !important;
+            transform-origin: top center !important;
+            transform: scale(0.85) !important;
           }
+          
+          .invoice-preview > div {
+            padding: 24px !important;
+          }
+          
+          .invoice-preview .mb-20 {
+            margin-bottom: 2.5rem !important;
+          }
+          
+          .invoice-preview .mb-16 {
+            margin-bottom: 2rem !important;
+          }
+          
+          .invoice-preview .mt-20 {
+            margin-top: 2.5rem !important;
+          }
+          
+          .invoice-preview .pt-8 {
+            padding-top: 1rem !important;
+          }
+          
+          .invoice-preview .text-7xl {
+            font-size: 3.5rem !important;
+          }
+          
+          .invoice-preview .py-6 {
+            padding-top: 0.75rem !important;
+            padding-bottom: 0.75rem !important;
+          }
+          
           @media print {
             html, body {
               width: 210mm;
               height: 297mm;
-              margin: 0;
-              padding: 0;
-              -webkit-print-color-adjust: exact !important;
-              print-color-adjust: exact !important;
             }
+            
+            .print-wrapper {
+              page-break-after: avoid;
+              page-break-inside: avoid;
+            }
+            
             .invoice-preview {
-              width: 100% !important;
-              max-width: 180mm !important;
-              min-height: auto !important;
-              height: auto !important;
-              padding: 0 !important;
-              margin: 0 auto !important;
-              box-shadow: none !important;
-              border: none !important;
-              background: white !important;
-              transform: none !important;
+              page-break-inside: avoid;
             }
-          }
-          html, body {
-            margin: 0;
-            padding: 0;
-            background: white;
-          }
-          .invoice-preview {
-            width: 180mm !important;
-            max-width: 180mm !important;
-            margin: 0 auto !important;
-            padding: 0 !important;
-            box-shadow: none !important;
-            border: none !important;
-            background: white !important;
           }
         </style>
       </head>
       <body>
-        ${previewElement.outerHTML}
+        <div class="print-wrapper">
+          ${previewElement.outerHTML}
+        </div>
         <script>
           window.onload = function() {
             setTimeout(function() {
               window.print();
               window.close();
-            }, 500);
+            }, 300);
           };
         </script>
       </body>
