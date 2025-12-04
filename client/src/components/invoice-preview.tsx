@@ -24,8 +24,8 @@ const formatDate = (dateString: string) => {
 
 export function InvoicePreview({ data }: InvoicePreviewProps) {
   return (
-    <div className="bg-white min-h-screen invoice-preview">
-      <div className="max-w-4xl mx-auto p-12">
+    <div className="bg-white invoice-preview shadow-lg border border-gray-100">
+      <div className="p-10">
         {/* Header */}
         <div className="grid grid-cols-2 gap-16 mb-20">
           <div className="flex items-start space-x-6">
