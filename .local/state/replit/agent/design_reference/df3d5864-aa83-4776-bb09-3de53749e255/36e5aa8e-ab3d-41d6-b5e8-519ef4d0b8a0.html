@@ -1,0 +1,435 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice Generator - Professional Invoice Creation Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif']
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe', 
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { margin: 0; padding: 0; }
+            .invoice-preview { box-shadow: none !important; margin: 0 !important; }
+        }
+        .print-only { display: none; }
+    </style>
+</head>
+<body class="bg-gray-50 font-inter">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-file-invoice text-white text-sm"></i>
+                    </div>
+                    <h1 class="text-xl font-semibold text-gray-900">Invoice Generator</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                    <button class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-user-circle text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+            <!-- @COMPONENT: InvoiceForm -->
+            <div class="space-y-6 no-print">
+                <!-- Company Information Card -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-lg font-semibold text-gray-900">Company Information</h2>
+                        <button class="text-sm text-primary-600 hover:text-primary-700 font-medium">
+                            <i class="fas fa-upload mr-1"></i>Upload Logo
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Company Name</label>
+                            <input type="text" data-bind="company.name" placeholder="Your Company Name" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                            <input type="email" data-bind="company.email" placeholder="company@example.com"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Address</label>
+                            <textarea data-bind="company.address" placeholder="Company address..." rows="3"
+                                     class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Invoice Details Card -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">Invoice Details</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Invoice Number</label>
+                            <input type="text" data-bind="invoice.number" value="INV-001" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Invoice Date</label>
+                            <input type="date" data-bind="invoice.date" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Due Date</label>
+                            <input type="date" data-bind="invoice.dueDate"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Customer Information Card -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">Bill To</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Customer Name</label>
+                            <input type="text" data-bind="customer.name" placeholder="Customer name" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                            <input type="email" data-bind="customer.email" placeholder="customer@example.com"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Address</label>
+                            <textarea data-bind="customer.address" placeholder="Customer address..." rows="3"
+                                     class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Line Items Card -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-lg font-semibold text-gray-900">Line Items</h2>
+                        <button data-event="click:addLineItem" 
+                                class="px-3 py-2 text-sm font-medium text-primary-600 hover:text-primary-700 border border-primary-200 hover:border-primary-300 rounded-lg transition-colors">
+                            <i class="fas fa-plus mr-1"></i>Add Item
+                        </button>
+                    </div>
+                    
+                    <!-- Line Item Header -->
+                    <div class="hidden sm:grid sm:grid-cols-12 gap-3 text-xs font-medium text-gray-500 uppercase tracking-wider mb-3">
+                        <div class="col-span-5">Description</div>
+                        <div class="col-span-2">Quantity</div>
+                        <div class="col-span-2">Rate</div>
+                        <div class="col-span-2">Amount</div>
+                        <div class="col-span-1"></div>
+                    </div>
+
+                    <!-- @MAP: lineItems.map(item => ( -->
+                    <div class="border border-gray-200 rounded-lg p-4 mb-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                            <div class="sm:col-span-5">
+                                <label class="block sm:hidden text-sm font-medium text-gray-700 mb-1">Description</label>
+                                <input type="text" data-bind="item.description" placeholder="Item description" 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block sm:hidden text-sm font-medium text-gray-700 mb-1">Quantity</label>
+                                <input type="number" data-bind="item.quantity" placeholder="1" min="1"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block sm:hidden text-sm font-medium text-gray-700 mb-1">Rate</label>
+                                <input type="number" data-bind="item.rate" placeholder="0.00" step="0.01"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block sm:hidden text-sm font-medium text-gray-700 mb-1">Amount</label>
+                                <div class="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 font-medium">
+                                    <span data-bind="item.amount">$0.00</span>
+                                </div>
+                            </div>
+                            <div class="sm:col-span-1 flex justify-end">
+                                <button data-event="click:removeLineItem" class="text-red-500 hover:text-red-700 p-2">
+                                    <i class="fas fa-trash text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_MAP )) -->
+
+                    <div class="border border-gray-200 rounded-lg p-4 mb-3" data-mock="true">
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                            <div class="sm:col-span-5">
+                                <input type="text" placeholder="Web Design Services" value="Web Design Services"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <input type="number" value="40" 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <input type="number" value="75.00" step="0.01"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <div class="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-gray-900 font-medium">
+                                    $3,000.00
+                                </div>
+                            </div>
+                            <div class="sm:col-span-1 flex justify-end">
+                                <button class="text-red-500 hover:text-red-700 p-2">
+                                    <i class="fas fa-trash text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Terms -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">Payment & Terms</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Tax Rate (%)</label>
+                            <input type="number" data-bind="invoice.taxRate" value="8.5" step="0.1"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Currency</label>
+                            <select data-bind="invoice.currency" 
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                                <option value="USD">USD ($)</option>
+                                <option value="EUR">EUR (€)</option>
+                                <option value="GBP">GBP (£)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Notes</label>
+                        <textarea data-bind="invoice.notes" placeholder="Payment terms, thank you message, etc..." rows="3"
+                                 class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"></textarea>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button data-event="click:downloadPDF" data-implementation="Generate PDF using libraries like jsPDF"
+                            class="flex-1 bg-primary-600 hover:bg-primary-700 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+                        <i class="fas fa-download mr-2"></i>Download PDF
+                    </button>
+                    <button data-event="click:printInvoice" data-implementation="Open print dialog"
+                            class="flex-1 bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+                        <i class="fas fa-print mr-2"></i>Print
+                    </button>
+                    <button data-event="click:saveInvoice" data-implementation="Save to localStorage or send to backend"
+                            class="flex-1 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+                        <i class="fas fa-save mr-2"></i>Save
+                    </button>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: InvoiceForm -->
+
+            <!-- @COMPONENT: InvoicePreview -->
+            <div class="bg-white rounded-xl shadow-lg border border-gray-200 invoice-preview">
+                <div class="p-8">
+                    <!-- Invoice Header -->
+                    <div class="flex justify-between items-start mb-8">
+                        <div>
+                            <div class="w-16 h-16 bg-primary-600 rounded-lg flex items-center justify-center mb-4">
+                                <i class="fas fa-building text-white text-2xl"></i>
+                            </div>
+                            <div data-mock="true">
+                                <h3 class="text-xl font-bold text-gray-900" data-bind="company.name">Acme Corporation</h3>
+                                <p class="text-gray-600" data-bind="company.email">hello@acmecorp.com</p>
+                                <div class="text-gray-600 text-sm mt-1" data-bind="company.address">
+                                    123 Business St<br>
+                                    New York, NY 10001<br>
+                                    United States
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <h1 class="text-4xl font-bold text-gray-900 mb-2">INVOICE</h1>
+                            <div class="text-gray-600">
+                                <div class="mb-1">
+                                    <span class="font-medium">Invoice #:</span> 
+                                    <span data-bind="invoice.number" data-mock="true">INV-001</span>
+                                </div>
+                                <div class="mb-1">
+                                    <span class="font-medium">Date:</span> 
+                                    <span data-bind="invoice.date" data-mock="true">December 14, 2024</span>
+                                </div>
+                                <div>
+                                    <span class="font-medium">Due Date:</span> 
+                                    <span data-bind="invoice.dueDate" data-mock="true">January 13, 2025</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bill To Section -->
+                    <div class="mb-8">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-3">Bill To:</h3>
+                        <div class="text-gray-700" data-mock="true">
+                            <div class="font-medium text-gray-900" data-bind="customer.name">John Smith</div>
+                            <div data-bind="customer.email">john.smith@example.com</div>
+                            <div class="mt-1 text-sm" data-bind="customer.address">
+                                456 Client Avenue<br>
+                                Los Angeles, CA 90210<br>
+                                United States
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Invoice Items Table -->
+                    <div class="mb-8">
+                        <div class="border border-gray-200 rounded-lg overflow-hidden">
+                            <table class="w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-900">Description</th>
+                                        <th class="px-4 py-3 text-right text-sm font-medium text-gray-900 w-20">Qty</th>
+                                        <th class="px-4 py-3 text-right text-sm font-medium text-gray-900 w-24">Rate</th>
+                                        <th class="px-4 py-3 text-right text-sm font-medium text-gray-900 w-28">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-200">
+                                    <!-- @MAP: lineItems.map(item => ( -->
+                                    <tr data-mock="true">
+                                        <td class="px-4 py-4 text-sm text-gray-900" data-bind="item.description">Web Design Services</td>
+                                        <td class="px-4 py-4 text-sm text-gray-600 text-right" data-bind="item.quantity">40</td>
+                                        <td class="px-4 py-4 text-sm text-gray-600 text-right" data-bind="item.rate">$75.00</td>
+                                        <td class="px-4 py-4 text-sm font-medium text-gray-900 text-right" data-bind="item.amount">$3,000.00</td>
+                                    </tr>
+                                    <!-- @END_MAP )) -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Invoice Totals -->
+                    <div class="flex justify-end mb-8">
+                        <div class="w-80">
+                            <div class="bg-gray-50 rounded-lg p-6">
+                                <div class="space-y-3">
+                                    <div class="flex justify-between text-sm">
+                                        <span class="text-gray-600">Subtotal:</span>
+                                        <span class="font-medium text-gray-900" data-bind="invoice.subtotal" data-mock="true">$3,000.00</span>
+                                    </div>
+                                    <div class="flex justify-between text-sm">
+                                        <span class="text-gray-600">Tax (8.5%):</span>
+                                        <span class="font-medium text-gray-900" data-bind="invoice.tax" data-mock="true">$255.00</span>
+                                    </div>
+                                    <div class="border-t border-gray-300 pt-3">
+                                        <div class="flex justify-between">
+                                            <span class="text-lg font-semibold text-gray-900">Total:</span>
+                                            <span class="text-lg font-bold text-primary-600" data-bind="invoice.total" data-mock="true">$3,255.00</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Terms & Notes -->
+                    <div class="border-t border-gray-200 pt-8">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-3">Payment Terms & Notes</h3>
+                        <div class="text-sm text-gray-600" data-mock="true" data-bind="invoice.notes">
+                            Payment is due within 30 days of invoice date. Thank you for your business!<br><br>
+                            For any questions regarding this invoice, please contact us at hello@acmecorp.com
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: InvoicePreview -->
+        </div>
+    </div>
+
+    <script>
+        // Invoice calculation functionality
+        (function() {
+            // TODO: Implement real-time calculation logic
+            // TODO: Add form validation
+            // TODO: Implement PDF generation using jsPDF
+            // TODO: Add data persistence and state management
+            // TODO: Implement currency formatting based on selected currency
+            // TODO: Add line item management (add/remove functionality)
+            
+            // Demo calculation update
+            function updateCalculations() {
+                // This would contain actual calculation logic
+                console.log('Updating invoice calculations...');
+            }
+            
+            // Demo form handlers
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('[data-event*="click:"]')) {
+                    const action = e.target.closest('[data-event*="click:"]').getAttribute('data-event').split(':')[1];
+                    console.log('Action triggered:', action);
+                    
+                    switch(action) {
+                        case 'downloadPDF':
+                            alert('PDF download functionality would be implemented here');
+                            break;
+                        case 'printInvoice':
+                            window.print();
+                            break;
+                        case 'saveInvoice':
+                            alert('Save functionality would be implemented here');
+                            break;
+                        case 'addLineItem':
+                            alert('Add line item functionality would be implemented here');
+                            break;
+                        case 'removeLineItem':
+                            alert('Remove line item functionality would be implemented here');
+                            break;
+                    }
+                }
+            });
+            
+            // Initialize with current date
+            document.addEventListener('DOMContentLoaded', function() {
+                const today = new Date().toISOString().split('T')[0];
+                const dateInputs = document.querySelectorAll('input[type="date"]');
+                if (dateInputs.length > 0) {
+                    dateInputs[0].value = today; // Invoice date
+                    if (dateInputs.length > 1) {
+                        const dueDate = new Date();
+                        dueDate.setMonth(dueDate.getMonth() + 1);
+                        dateInputs[1].value = dueDate.toISOString().split('T')[0]; // Due date
+                    }
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
